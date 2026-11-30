@@ -62,3 +62,4 @@ terraform plan -var-file="testing.tfvars"
         Tier = "public"
       })
 
+### Using count and for_each

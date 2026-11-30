@@ -16,6 +16,18 @@ locals {
   name_prefix = "${var.environment}-"
 }
 
+resource "aws_subnet" "subnet_foreach" {
+  for_each          = var.subnet_config
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = each.value
+  availability_zone = var.subnet_azs[each.key]
+
+  tags = {
+    Name = "subnet-${each.key}"
+    Tier = "standard"
+  }
+}
+
 resource "aws_vpc" "main" {
   cidr_block           = var.vpc_cidr
   enable_dns_hostnames = true
@@ -28,61 +40,16 @@ resource "aws_vpc" "main" {
   )
 }
 
-resource "aws_subnet" "public_a" {
-  vpc_id                  = aws_vpc.main.id
-  cidr_block              = var.subnet_cidr
-  availability_zone       = "us-east-1a"
-  map_public_ip_on_launch = true
-
-  tags = merge(
-    local.tags, {
-      Name = "${local.name_prefix}public-subnet-us-east-1a"
-      Tier = "public"
-    }
-  )
+resource "aws_subnet" "subnet" {
+  count             = 3
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = var.subnet_cidr_blocks[count.index]
+  availability_zone = var.availability_zones[count.index]
+  tags = {
+    Name = "subnet-${count.index + 1}"
+  }
 }
 
-resource "aws_subnet" "public_b" {
-  vpc_id                  = aws_vpc.main.id
-  cidr_block              = var.subnet_cidr_2
-  availability_zone       = "us-east-1b"
-  map_public_ip_on_launch = true
-
-  tags = merge(
-    local.tags, {
-      Name = "${local.name_prefix}public-subnet-us-east-1b"
-      Tier = "public"
-    }
-  )
-}
-
-resource "aws_subnet" "private_a" {
-  vpc_id                  = aws_vpc.main.id
-  cidr_block              = var.subnet_cidr_3
-  availability_zone       = "us-east-1a"
-  map_public_ip_on_launch = false
-
-  tags = merge(
-    local.tags, {
-      Name = "${local.name_prefix}public-subnet-us-east-1a"
-      Tier = "private"
-    }
-  )
-}
-
-resource "aws_subnet" "private_b" {
-  vpc_id                  = aws_vpc.main.id
-  cidr_block              = "10.0.4.0/24"
-  availability_zone       = "us-east-1b"
-  map_public_ip_on_launch = false
-
-  tags = merge(
-    local.tags, {
-      Name = "${local.name_prefix}public-subnet-us-east-1b"
-      Tier = "private"
-    }
-  )
-}
 
 resource "aws_security_group" "web" {
   name        = "${local.name_prefix}web-sg" # <-- update value here
