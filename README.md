@@ -64,13 +64,23 @@ terraform plan -var-file="testing.tfvars"
 
 ### Using count and for_each
 
-### Rename resource
+### Rename resource (moved)
    - rename resource to module
-   - rename resource
+   - rename resource(moved)
    - undo 
    remove all modifications and get back old version 
 
    moved {
       from = module.network.aws_subnet.app
       to = aws_subnet.app
+   }
+
+### Remove resource and infra stop tracking resource in state
+   - remove resource first in a configuration
+   - then write removed block
+   removed {
+      from = resource_in_state
+      lifecycle {
+         destroy = true
+      } # destroy it in real-world infra
    }

@@ -41,10 +41,10 @@ resource "aws_subnet" "app" {
   }
 }
 
-moved {
-  from = module.network.aws_subnet.app
-  to  = aws_subnet.app
-}
+# moved {
+#   from = module.network.aws_subnet.app
+#   to  = aws_subnet.app
+# }
 
 #replace
 /* module "network" {
@@ -57,7 +57,7 @@ moved{
   to   = module.network.aws_subnet.app
 } */
 
-resource "aws_route_table" "main_route_table" {
+/* resource "aws_route_table" "main_route_table" {
   vpc_id = aws_vpc.main.id
 
   tags = merge(
@@ -65,6 +65,13 @@ resource "aws_route_table" "main_route_table" {
       Name = "${local.name_prefix}main-route-table"
     }
   )
+} */
+
+removed {
+  from = aws_route_table.main_route_table
+  lifecycle {
+    destroy = true
+  } # destroy it in real-world infra
 }
 
 resource "aws_security_group" "app" {
