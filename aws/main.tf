@@ -31,7 +31,23 @@ resource "aws_vpc" "main" {
   )
 }
 
-module "network" {
+
+#go back to previous version
+resource "aws_subnet" "app" {
+  vpc_id     = aws_vpc.main.id
+  cidr_block = "10.0.1.0/24"
+  tags = {
+    Name = "lab-subnet"
+  }
+}
+
+moved {
+  from = module.network.aws_subnet.app
+  to  = aws_subnet.app
+}
+
+#replace
+/* module "network" {
   source = "./modules/network"
   vpc_id = aws_vpc.main.id
 }
@@ -39,7 +55,7 @@ module "network" {
 moved{ 
   from = aws_subnet.app
   to   = module.network.aws_subnet.app
-}
+} */
 
 resource "aws_route_table" "main_route_table" {
   vpc_id = aws_vpc.main.id

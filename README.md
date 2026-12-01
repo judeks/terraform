@@ -63,3 +63,14 @@ terraform plan -var-file="testing.tfvars"
       })
 
 ### Using count and for_each
+
+### Rename resource
+   - rename resource to module
+   - rename resource
+   - undo 
+   remove all modifications and get back old version 
+
+   moved {
+      from = module.network.aws_subnet.app
+      to = aws_subnet.app
+   }
