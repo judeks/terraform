@@ -16,17 +16,8 @@ locals {
   name_prefix = "${var.environment}-"
 }
 
-resource "aws_subnet" "subnet_foreach" {
-  for_each          = var.subnet_config
-  vpc_id            = aws_vpc.main.id
-  cidr_block        = each.value
-  availability_zone = var.subnet_azs[each.key]
 
-  tags = {
-    Name = "subnet-${each.key}"
-    Tier = "standard"
-  }
-}
+
 
 resource "aws_vpc" "main" {
   cidr_block           = var.vpc_cidr
@@ -40,18 +31,27 @@ resource "aws_vpc" "main" {
   )
 }
 
-resource "aws_subnet" "subnet" {
-  count             = 3
-  vpc_id            = aws_vpc.main.id
-  cidr_block        = var.subnet_cidr_blocks[count.index]
-  availability_zone = var.availability_zones[count.index]
-  tags = {
-    Name = "subnet-${count.index + 1}"
-  }
+module "network" {
+  source = "./modules/network"
+  vpc_id = aws_vpc.main.id
 }
 
+moved{ 
+  from = aws_subnet.app
+  to   = module.network.aws_subnet.app
+}
 
-resource "aws_security_group" "web" {
+resource "aws_route_table" "main_route_table" {
+  vpc_id = aws_vpc.main.id
+
+  tags = merge(
+    local.tags, {
+      Name = "${local.name_prefix}main-route-table"
+    }
+  )
+}
+
+resource "aws_security_group" "app" {
   name        = "${local.name_prefix}web-sg" # <-- update value here
   description = "Allow web traffic"
   vpc_id      = aws_vpc.main.id
@@ -83,3 +83,11 @@ resource "aws_security_group" "web" {
     }
   )
 }
+
+# moved {
+#   from = aws_security_group.web
+#   to   = aws_security_group.app
+# }
+
+
+
