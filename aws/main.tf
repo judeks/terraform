@@ -41,6 +41,7 @@ resource "aws_subnet" "app" {
   }
 }
 
+
 # moved {
 #   from = module.network.aws_subnet.app
 #   to  = aws_subnet.app
@@ -67,11 +68,17 @@ moved{
   )
 } */
 
-removed {
+/* removed {
   from = aws_route_table.main_route_table
   lifecycle {
     destroy = true
   } # destroy it in real-world infra
+} */
+
+
+import {
+  to = aws_subnet.app
+  id = "subnet-0252438e4bec85dfa"
 }
 
 resource "aws_security_group" "app" {
@@ -106,6 +113,8 @@ resource "aws_security_group" "app" {
     }
   )
 }
+
+
 
 # moved {
 #   from = aws_security_group.web

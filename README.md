@@ -85,4 +85,27 @@ terraform plan -var-file="testing.tfvars"
          ```destroy = false don't remove in real-world infra after remove resource state```
       } 
    }
-   - 
+
+### import resource wit import
+   - command line
+   - remove first resource with removed or untracking existing infra
+   - Import resource
+       * configure resource first
+       * import by cmd line
+      terraform import aws_subnet.app "subnet-0252438e4bec85dfa"  
+   - import block
+   import {
+         to = aws_subnet.app
+         id = "subnet-0252438e4bec85dfa"
+      }
+   - import when we don't know the configuration of resource
+    import {
+         to = resource_name_in_state
+         id = resource_id  
+      }
+      * terraform plan -generate-config-out=generated.tf
+      * modify config resource
+      * terraform plan
+      * terraform apply to import resource to state terraform
+    
+   
