@@ -81,6 +81,8 @@ terraform plan -var-file="testing.tfvars"
    removed {
       from = resource_in_state
       lifecycle {
-         destroy = true
-      } # destroy it in real-world infra
+         destroy = true # destroy it in real-world infra
+         ```destroy = false don't remove in real-world infra after remove resource state```
+      } 
    }
+   - 
