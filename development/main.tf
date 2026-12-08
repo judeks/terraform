@@ -17,7 +17,7 @@ resource "aws_vpc" "development" {
 
   tags = {
     Name        = "development-vpc"
-    Environment = "development"
+    Environment = "development_hcp"
     Region      = data.aws_region.current.region
     Account     = data.aws_caller_identity.current.account_id
     CreatedBy   = "${data.aws_caller_identity.current.account_id}-${data.aws_region.current.region}"
@@ -32,7 +32,7 @@ resource "aws_subnet" "development" {
 
   tags = {
     Name        = "development-subnet"
-    Environment = "development"
+    Environment = "development_hcp"
     AZInfo      = "${data.aws_region.current.region}-${data.aws_availability_zones.available.names[0]}"
   }
 }
