@@ -13,14 +13,15 @@ terraform {
       version = "6.74.0"
     }
   }
+  
+   cloud {    
+    organization = "hcp-sim"
+    workspaces {
+      name = "hcp-sim-wk"
+    }
+  }
 }
 
 provider "aws" {
   region = "us-east-1"
-  default_tags {
-    tags = {
-      Project   = "Terraform_training"
-      ManagedBy = "Terraform"
-    }
-  }
 }
